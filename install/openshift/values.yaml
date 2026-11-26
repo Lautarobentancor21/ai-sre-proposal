@@ -1,0 +1,57 @@
+# =============================================================================
+# Robusta Helm values — TEMPLATE para OpenShift (OCP)
+# =============================================================================
+# ARCHIVO DE EJEMPLO para revisión del banco. NO contiene secretos reales.
+# En producción: completar con el generated_values.yaml del wizard de
+# platform.robusta.dev + los valores del cluster (ver install/README.md).
+#
+# Referencia oficial: https://docs.robusta.dev/master/setup-robusta/openshift.html
+# =============================================================================
+
+# Nombre ÚNICO del cluster (se inyecta con --set clusterName= en cada install)
+clusterName: "REPLACE_OCP_CLUSTER_NAME"   # p.ej. ocp-banco-app-prod
+
+# --- OpenShift ---------------------------------------------------------------
+openshift:
+  enabled: true
+  createScc: true          # crea el SCC baseline (suficiente para HolmesGPT)
+  # createPrivilegedScc: false  # NO requerido — solo playbooks clásicos de debug
+  # Si un admin creó el SCC antes:
+  # createScc: false
+  # sccName: robusta-baseline
+
+# --- Prometheus / AlertManager de openshift-monitoring -----------------------
+# Obtener con:
+#   oc get routes -n openshift-monitoring prometheus-k8s -o jsonpath='{.spec.host}'
+#   oc get routes -n openshift-monitoring alertmanager-main -o jsonpath='{.spec.host}'
+enablePrometheusStack: false   # el banco ya tiene monitoring propio
+
+globalConfig:
+  prometheus_url: "https://REPLACE_PROM_HOST"     # ruta de prometheus-k8s
+  alertmanager_url: "https://REPLACE_AM_HOST"     # ruta de alertmanager-main
+  account_id: "REPLACE_ACCOUNT_ID"                # del generated_values.yaml
+  signing_key: "REPLACE_SIGNING_KEY"              # del generated_values.yaml
+
+# --- Sinks (destino de incidentes) ------------------------------------------
+sinksConfig:
+  - robusta_sink:
+      name: robusta_ui_sink
+      token: "REPLACE_UI_TOKEN"                   # del generated_values.yaml
+  # - slack_sink:
+  #     name: slack_sink
+  #     token: "xoxb-REPLACE_BOT_TOKEN"
+  #     channel: "#sre-incidents"
+
+# --- HolmesGPT (investigación AI) -------------------------------------------
+enableHolmesGPT: true
+# Opción self-hosted / BYO LLM — deshabilita modelos hosted de Robusta:
+# holmes:
+#   additionalEnvVars:
+#     - name: OPENAI_API_KEY
+#       valueFrom:
+#         secretKeyRef:
+#           name: holmes-llm-key
+#           key: api-key
+
+# --- Namespace: NUNCA el default de OpenShift -------------------------------
+# Instalar con: helm install ... -n robusta --create-namespace

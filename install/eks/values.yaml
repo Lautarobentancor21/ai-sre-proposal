@@ -1,0 +1,52 @@
+# =============================================================================
+# Robusta Helm values — TEMPLATE para EKS (AWS)
+# =============================================================================
+# ARCHIVO DE EJEMPLO para revisión del banco. NO contiene secretos reales.
+# En producción: completar con el generated_values.yaml del wizard de
+# platform.robusta.dev + los valores del cluster (ver install/README.md).
+#
+# Referencia oficial: https://docs.robusta.dev/master/setup-robusta/installation/index.html
+# =============================================================================
+
+# Nombre ÚNICO del cluster (se inyecta con --set clusterName= en cada install)
+clusterName: "REPLACE_EKS_CLUSTER_NAME"   # p.ej. eks-banco-app-prod
+
+# --- Prometheus / AlertManager ----------------------------------------------
+# Opciones según lo que tenga el banco:
+#   a) kube-prometheus-stack in-cluster  → URL local
+#   b) AWS Managed Prometheus (AMP)      → ver docs: eks-managed-prometheus
+#   c) CloudWatch como fuente de alertas → integración nativa AWS
+enablePrometheusStack: false   # asumir Prometheus existente
+
+globalConfig:
+  prometheus_url: "REPLACE_PROM_URL"             # p.ej. http://prometheus.observability:9090
+  alertmanager_url: "REPLACE_AM_URL"             # p.ej. http://alertmanager.observability:9093
+  account_id: "REPLACE_ACCOUNT_ID"               # del generated_values.yaml
+  signing_key: "REPLACE_SIGNING_KEY"             # del generated_values.yaml
+
+# --- Sinks (destino de incidentes) ------------------------------------------
+sinksConfig:
+  - robusta_sink:
+      name: robusta_ui_sink
+      token: "REPLACE_UI_TOKEN"                  # del generated_values.yaml
+  # - slack_sink:
+  #     name: slack_sink
+  #     token: "xoxb-REPLACE_BOT_TOKEN"
+  #     channel: "#sre-incidents"
+
+# --- HolmesGPT (investigación AI) -------------------------------------------
+enableHolmesGPT: true
+# Opción self-hosted / BYO LLM:
+# holmes:
+#   additionalEnvVars:
+#     - name: OPENAI_API_KEY
+#       valueFrom:
+#         secretKeyRef:
+#           name: holmes-llm-key
+#           key: api-key
+
+# --- Toolset AWS (opcional, recomendado en EKS) ------------------------------
+# holmes:
+#   toolsets:
+#     aws/core:
+#       enabled: true    # permite a Holmes investigar recursos AWS del cluster

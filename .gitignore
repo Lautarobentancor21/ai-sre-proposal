@@ -1,0 +1,17 @@
+# Real secret-bearing files — never commit
+generated_values.yaml
+**/generated_values.yaml
+*.secret.yaml
+secrets/
+.env
+.env.*
+
+# Helm
+charts/
+*.tgz
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
